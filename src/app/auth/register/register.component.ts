@@ -20,8 +20,6 @@ export class RegisterComponent {
   currentUser$!: Observable<User | null>;
   hide: boolean = true;
 
-  // CHECK IF VALID
-
   passwordMatchValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
     const pw = group.get('password')?.value;
     const confirm = group.get('confirmPassword')?.value;
@@ -46,7 +44,7 @@ export class RegisterComponent {
 
     const request: RegisterRequest = this.registerForm.getRawValue();
     this.authService.register(request).subscribe(() => {
-      this.router.navigate(['/dashboard']);
+      this.router.navigate(['/login']);
     })
   }
 

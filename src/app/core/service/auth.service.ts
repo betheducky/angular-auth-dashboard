@@ -3,6 +3,7 @@ import { User } from '../../models/user.model';
 import { HttpClient } from '@angular/common/http';
 import { of, delay, tap, throwError, BehaviorSubject, Observable } from 'rxjs';
 import { LoginRequest, RegisterRequest } from '../../models/auth.model';
+import { environment } from '../../environment/environment';
 
 
 @Injectable({
@@ -29,53 +30,65 @@ export class AuthService {
     }
    }
 
-   login(credentials: LoginRequest) {
+   login(credentials: LoginRequest): Observable<User> {
 
-    const DEMO_EMAIL = 'demo@email.com';
-    const DEMO_PASSWORD = 'password';
+    return this.http.post<User>(`${environment.apiUrl}/auth/login`, credentials).pipe(
+      tap(user => {
+        localStorage.setItem(this.storageKey, JSON.stringify(user));
+        this.currentUserSubject.next(user);
+      }));
 
-    if(credentials.email === DEMO_EMAIL
-      && credentials.password === DEMO_PASSWORD) {
-        const user: User = {
-        id: 1,
-        name: "Demo User",
-        email: credentials.email,
-        createdAt: new Date()
-    }
+    // Mock logic
+    // const DEMO_EMAIL = 'demo@email.com';
+    // const DEMO_PASSWORD = 'password';
 
-      return of(user).pipe(
-        delay(800),
-        tap(u => {
-          localStorage.setItem(this.storageKey, JSON.stringify(u));
-          this.currentUserSubject.next(u);
-        })
-      )
-    }
+    // if(credentials.email === DEMO_EMAIL
+    //   && credentials.password === DEMO_PASSWORD) {
+    //     const user: User = {
+    //     id: 1,
+    //     name: "Demo User",
+    //     email: credentials.email,
+    //     createdAt: new Date()
+    // }
 
-    return throwError(() => ({
-      type: 'INVALID_CREDENTIALS'
-    }));
+    //   return of(user).pipe(
+    //     delay(800),
+    //     tap(u => {
+    //       localStorage.setItem(this.storageKey, JSON.stringify(u));
+    //       this.currentUserSubject.next(u);
+    //     })
+    //   )
+    // }
+
+    // return throwError(() => ({
+    //   type: 'INVALID_CREDENTIALS'
+    // }));
     
    }
 
-   register(credentials: RegisterRequest) {
+   register(credentials: RegisterRequest): Observable<User> {
 
-    const newUser: User = {
-      id: 1,
-      name: credentials.name,
-      email: credentials.email,
-      createdAt: new Date()
-    }
+      return this.http.post<User>(`${environment.apiUrl}/auth/register`, credentials).pipe(
+        tap( user => {
+          localStorage.setItem(this.storageKey, JSON.stringify(user));
+          this.currentUserSubject.next(user);
+        }));
 
-    return of(newUser).pipe(
-      delay(800),
-      tap(res => {
-        localStorage.setItem(this.storageKey, JSON.stringify(res));
-        this.currentUserSubject.next(res);
-      })
-    );
+    // const newUser: User = {
+    //   id: 1,
+    //   name: credentials.name,
+    //   email: credentials.email,
+    //   createdAt: new Date()
+    // }
+
+    // return of(newUser).pipe(
+    //   delay(800),
+    //   tap(res => {
+    //     localStorage.setItem(this.storageKey, JSON.stringify(res));
+    //     this.currentUserSubject.next(res);
+    //   })
+    // );
    }
-
 
    logout() {
     localStorage.removeItem(this.storageKey);

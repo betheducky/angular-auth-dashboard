@@ -19,7 +19,7 @@ export class DashboardHomeComponent implements OnInit{
 
   currentUserData$!: Observable< User | null>;
   dashboardData$!: Observable<DashboardData>;
-  isLoading: boolean = true;
+  placholderText: string = "Information not available at this time.";
 
   ngOnInit(){
     this.loadData();
@@ -27,9 +27,12 @@ export class DashboardHomeComponent implements OnInit{
 
   loadData(): void {
     this.currentUserData$ = this.authService.currentUser;
-    this.dashboardData$ = this.dashboardService.getDashboardData().pipe(tap(() => {
-      this.isLoading = false;
-    }));
+    if(this.dashboardData$) {
+          console.log("data is present");
+    } else {
+      console.log("no data present")
+    }
+    this.dashboardData$ = this.dashboardService.getDashboardData();
   }
 
 

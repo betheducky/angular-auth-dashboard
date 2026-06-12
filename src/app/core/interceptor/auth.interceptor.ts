@@ -5,6 +5,15 @@ import { catchError, throwError } from "rxjs";
 import { AuthService } from "../service/auth.service";
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
+
+    if(req.url.includes("/auth")) {
+        console.log("Auth route triggered! Request url", req.url);
+        return next(req);
+    }
+
+    const token = localStorage.getItem("token");
+
+
     const cloned = req.clone({
         withCredentials: true
     })
