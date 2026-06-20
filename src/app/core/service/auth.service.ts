@@ -32,6 +32,8 @@ export class AuthService {
 
    login(credentials: LoginRequest): Observable<User> {
 
+    //  THEN CONSUME LOGIN ENDPOINT WITH JWT
+
     return this.http.post<User>(`${environment.apiUrl}/auth/login`, credentials).pipe(
       tap(user => {
         localStorage.setItem(this.storageKey, JSON.stringify(user));
@@ -66,13 +68,9 @@ export class AuthService {
     
    }
 
-   register(credentials: RegisterRequest): Observable<User> {
+   register(credentials: RegisterRequest): Observable<void> {
 
-      return this.http.post<User>(`${environment.apiUrl}/auth/register`, credentials).pipe(
-        tap( user => {
-          localStorage.setItem(this.storageKey, JSON.stringify(user));
-          this.currentUserSubject.next(user);
-        }));
+      return this.http.post<void>(`${environment.apiUrl}/auth/register`, credentials);
 
     // const newUser: User = {
     //   id: 1,

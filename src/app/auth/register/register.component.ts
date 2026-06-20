@@ -17,8 +17,10 @@ import { Observable } from 'rxjs';
 })
 export class RegisterComponent {
 
+  isSubmitting: boolean = false;
   currentUser$!: Observable<User | null>;
   hide: boolean = true;
+
 
   passwordMatchValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
     const pw = group.get('password')?.value;
@@ -42,10 +44,17 @@ export class RegisterComponent {
   handleRegister() {
     if(this.registerForm.invalid) return;
 
+    this.isSubmitting = true;
     const request: RegisterRequest = this.registerForm.getRawValue();
-    this.authService.register(request).subscribe(() => {
-      this.router.navigate(['/login']);
-    })
+    this.authService.register(request).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        this.router.navigate(['/login']);
+      },
+      error: (err) => {
+        console.error('Registration failed:', err);
+      }
+    });
   }
 
 }
