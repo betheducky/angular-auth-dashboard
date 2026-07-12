@@ -18,6 +18,7 @@ import { Observable } from 'rxjs';
 export class RegisterComponent {
 
   isSubmitting: boolean = false;
+  registrationError: String | null = null;
   currentUser$!: Observable<User | null>;
   hide: boolean = true;
 
@@ -49,10 +50,14 @@ export class RegisterComponent {
     this.authService.register(request).subscribe({
       next: () => {
         this.isSubmitting = false;
+        window.alert("Registration successful. Please login with your credentials.");
         this.router.navigate(['/login']);
       },
       error: (err) => {
+        this.isSubmitting = false;
+        this.registrationError = `${err.error.message} Please try again.`;
         console.error('Registration failed:', err);
+        this.registerForm.reset();
       }
     });
   }
